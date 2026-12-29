@@ -1126,6 +1126,24 @@ function buildAtletiIndex(sd){
 // ============================================================
 // TEMPI PERSONALI — funzioni globali per interattività
 // ============================================================
+// Colore per stagione (Scheda Atleta): stabile in base all'anno di inizio stagione
+const STAG_PALETTE=[
+  {bg:'#ffedd5',fg:'#c2410c',bd:'#fb923c'}, // arancio
+  {bg:'#dbeafe',fg:'#1d4ed8',bd:'#60a5fa'}, // blu
+  {bg:'#d6ead9',fg:'#1a5c2e',bd:'#4ade80'}, // verde
+  {bg:'#ede9fe',fg:'#6d28d9',bd:'#a78bfa'}, // viola
+  {bg:'#fce7f3',fg:'#be185d',bd:'#f472b6'}, // rosa
+  {bg:'#ccfbf1',fg:'#0f766e',bd:'#2dd4bf'}  // turchese
+];
+function stagColor(sid){
+  const y=parseInt(String(sid).slice(0,4))||0;
+  return STAG_PALETTE[((y-2024)%STAG_PALETTE.length+STAG_PALETTE.length)%STAG_PALETTE.length];
+}
+function stagStyle(sid){
+  const c=stagColor(sid);
+  return `background:${c.bg};color:${c.fg};border-color:${c.bd}`;
+}
+
 function tpSelectGara(btn,aid,garaName){
   // Deseleziona tutte le pill e nasconde tutti i detail nello stesso contenitore
   const wrap=btn.closest('.tp-wrap');
@@ -1188,7 +1206,7 @@ function tpCycleSort(headEl,aid,by){
     return`<div class="tp-bar-row">
       <div class="tp-bar-meta">
         <span class="tp-bar-date">${r.dateLabel}</span>
-        <span class="tp-stag-pill">${r.stagShort}</span>
+        <span class="tp-stag-pill" style="${stagStyle(r.stagId)}">${r.stagShort}</span>
         <span class="tp-tappa-pill${best?' best':''}">
           ${r.tappaShort}
         </span>
@@ -1407,7 +1425,7 @@ async function schedaShow(idx){
         const dateLabel=rawDate?rawDate.replace(/^\d+\s+/,''):`${stagShort} ${c.colLabel}`;
         // Timestamp per ordinamento: data reale se disponibile, altrimenti indice colonna
         const sortTs=_parseITDate(rawDate)??ci*1e10;
-        rows.push({dateLabel,stagShort,tappaShort,tempo:v.tempo,punti:v.punti||0,sortTs,isBest:false});
+        rows.push({dateLabel,stagShort,stagId:c.sid,tappaShort,tempo:v.tempo,punti:v.punti||0,sortTs,isBest:false});
       });
       // Calcola miglior tempo
       let bestSec=Infinity;
@@ -1457,7 +1475,7 @@ async function schedaShow(idx){
         html+=`<div class="tp-bar-row">
           <div class="tp-bar-meta">
             <span class="tp-bar-date">${r.dateLabel}</span>
-            <span class="tp-stag-pill">${r.stagShort}</span>
+            <span class="tp-stag-pill" style="${stagStyle(r.stagId)}">${r.stagShort}</span>
             <span class="tp-tappa-pill${best?' best':''}">
               ${r.tappaShort}
             </span>
