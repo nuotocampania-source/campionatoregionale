@@ -1597,7 +1597,7 @@ async function schedaShow(idx){
         const puntiVal=r[0]==='TF'?'—':fp(parseFloat(r[6])||0);
         gareHtml+=`<div class="gara-row" style="grid-template-columns:80px 1fr 90px 80px;${rowBg}">
           <div class="tappa-dot"><span style="width:8px;height:8px;border-radius:50%;background:${tc};display:inline-block;flex-shrink:0"></span>${tl}</div>
-          <div style="font-size:0.82rem;color:var(--text)">${posIcon}${r[3]} &middot; Cat. ${r[4]} &middot; <span style="color:var(--muted)">${r[2]}</span></div>
+          <div style="font-size:0.82rem;color:var(--text)">${posIcon}${r[3]} &middot; Cat. ${r[4]}</div>
           <div class="gara-tempo-val" style="padding-right:8px">${r[7]}</div>
           <div class="gara-punti-val">${puntiVal}</div>
         </div>`;
