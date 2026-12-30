@@ -305,13 +305,13 @@ thead th.sort-desc::after { content: '▼'; opacity: 1; }
 .scheda-dropdown div { padding:9px 14px; cursor:pointer; font-size:0.9rem; border-bottom:1px solid #f0f0f0; }
 .scheda-dropdown div:hover { background:var(--blue-pale); color:var(--blue); }
 .scheda-empty { text-align:center; color:var(--muted); padding:3rem 1rem; font-size:1rem; }
-.scheda-header { display:flex; align-items:flex-start; gap:1.5rem; background:var(--blue); color:#fff; border-radius:var(--radius); padding:1.4rem 1.6rem; margin-bottom:1.2rem; }
+.scheda-header { display:flex; align-items:flex-start; gap:1.5rem; background:var(--blue); color:#fff; border-radius:var(--radius); padding:1.4rem 1.6rem; margin-bottom:0; }
 .scheda-avatar { width:54px; height:54px; border-radius:50%; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:900; flex-shrink:0; }
 .scheda-nome { font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:700; letter-spacing:0.04em; }
 .scheda-meta { font-size:0.82rem; opacity:0.8; margin-top:3px; }
 .scheda-pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 .scheda-pill { background:rgba(255,255,255,0.15); border-radius:20px; padding:3px 12px; font-size:0.78rem; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.05em; }
-.gara-block { background:#fff; border:1.5px solid var(--border); border-radius:var(--radius); margin-bottom:1rem; overflow:hidden; }
+.gara-block { background:#fff; border:1.5px solid var(--border); border-radius:var(--radius); margin-bottom:0; overflow:hidden; }
 .gara-block-header { background:var(--blue-pale); padding:10px 16px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.95rem; letter-spacing:0.04em; color:var(--blue); display:flex; justify-content:space-between; align-items:center; }
 .gara-best { font-size:0.78rem; color:var(--muted); font-family:'Barlow',sans-serif; font-weight:400; }
 .gara-row { display:grid; grid-template-columns:1fr auto auto; padding:9px 16px; border-top:1px solid #f0f0f0; align-items:center; font-size:0.87rem; gap:12px; }
@@ -353,7 +353,8 @@ thead th.sort-desc::after { content: '▼'; opacity: 1; }
 .stagione-pill { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; color: var(--blue); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.03em; white-space: nowrap; display: inline-flex; align-items: center; height: 26px; box-sizing: border-box; }
 
 /* TEMPI PERSONALI — pill + barre */
-.tp-wrap { margin-top:1rem; border:1.5px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+#schedaContent { display:flex; flex-direction:column; gap:1rem; }
+.tp-wrap { margin-top:0; border:1.5px solid var(--border); border-radius:var(--radius); overflow:hidden; }
 .tp-header { background:var(--blue); color:#fff; padding:10px 16px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.95rem; letter-spacing:0.06em; }
 .tp-nav { background:#fff; border-bottom:1px solid var(--border); padding:10px 16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .tp-nav-label { font-size:0.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-right:2px; white-space:nowrap; }
@@ -1325,7 +1326,6 @@ async function schedaShow(idx){
   });
   const medPrevTot=medPrev.reduce((t,x)=>({1:t[1]+x.m[1],2:t[2]+x.m[2],3:t[3]+x.m[3]}),{1:0,2:0,3:0});
   const medPrevHtml=medPrev.length?`
-  <div style="height:.8rem"></div>
   <div class="gara-block">
     <div class="gara-block-header" style="flex-direction:column;align-items:flex-start;gap:8px">
       <span>Medaglie stagioni precedenti</span>
@@ -1568,7 +1568,7 @@ async function schedaShow(idx){
       </div>`;
     });
 
-    gareHtml+=`<div class="tp-wrap" style="margin-top:1rem">
+    gareHtml+=`<div class="tp-wrap">
       <div class="tp-header">Tempi personali</div>
       ${navHtml}
       ${detailsHtml}
@@ -1577,7 +1577,7 @@ async function schedaShow(idx){
     // Staffette stagione corrente
     const staffAtletaCurr=[...DS,...DSF].filter(r=>r[5].toUpperCase().includes(nome.toUpperCase()));
     if(staffAtletaCurr.length){
-      gareHtml+=`<div style="border-top:2px solid var(--blue);margin-top:0">
+      gareHtml+=`<div style="border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;border-top:2px solid var(--blue)">
         <div style="background:var(--blue-pale);padding:6px 16px;display:flex;justify-content:space-between;align-items:center">
           <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;color:var(--blue);letter-spacing:0.04em;text-transform:uppercase">Staffette (stagione in corso)</span>
           <span class="gara-best">${staffAtletaCurr.length} partecipazion${staffAtletaCurr.length===1?'e':'i'}</span>
@@ -1616,7 +1616,7 @@ async function schedaShow(idx){
     const sameCat=sameGen.filter(x=>x.cat===cat);
     const posCat=sameCat.findIndex(x=>x.nome===nome)+1;
     const genLabel=gen==='F'?'Femmine':'Maschi';
-    gareHtml+=`<div style="border-top:1px solid #f0f0f0">
+    gareHtml+=`<div style="border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden">
       <div style="background:#fffbeb;padding:6px 16px;display:flex;justify-content:space-between;align-items:center">
         <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;color:#92400e;letter-spacing:0.04em;text-transform:uppercase">🏆 Classifica ${ironType}</span>
         <span class="gara-best" style="color:#92400e">${posGen}° ${genLabel} · ${posCat}° ${cat}</span>
@@ -1644,7 +1644,6 @@ async function schedaShow(idx){
       <div class="scheda-meta">${a.cat} · ${a.soc}</div>
     </div>
   </div>
-  <div style="height:.8rem"></div>
   <div class="gara-block">
     <div class="gara-block-header" style="flex-direction:column;align-items:flex-start;gap:8px">
       <span>Trofeo Iron Master UISP Campania ${curLabel}</span>
@@ -1661,7 +1660,6 @@ async function schedaShow(idx){
     </div>
   </div>
   ${medPrevHtml}
-  <div style="height:1.2rem"></div>
   ${gareHtml}`;
 
   document.getElementById('schedaContent').innerHTML=html;
