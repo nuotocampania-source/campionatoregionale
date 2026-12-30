@@ -1314,6 +1314,36 @@ async function schedaShow(idx){
   const argento=argento_ind+argento_staff;
   const bronzo=bronzo_ind+bronzo_staff;
 
+  // --- MEDAGLIE STAGIONI PRECEDENTI (individuali + staffette, finali incluse) ---
+  const medPrev=[];
+  seasons.filter(s=>!s.current&&!s.solo_tempi&&seasonData[s.id]).slice().reverse().forEach(s=>{
+    const hsd=seasonData[s.id]; if(!hsd) return;
+    const m={1:0,2:0,3:0};
+    [...(hsd.D||[]),...(hsd.DF||[])].filter(r=>r[2]===nome&&r[6]===gen&&r[3]===anno).forEach(r=>{const p=String(r[1]);if(m[p]!==undefined)m[p]++;});
+    [...(hsd.DS||[]),...(hsd.DSF||[])].filter(r=>String(r[5]||'').toUpperCase().includes(nome.toUpperCase())).forEach(r=>{const p=String(r[1]);if(m[p]!==undefined)m[p]++;});
+    if(m[1]+m[2]+m[3]>0) medPrev.push({sid:s.id,label:hsd.meta?.label||s.label,m});
+  });
+  const medPrevTot=medPrev.reduce((t,x)=>({1:t[1]+x.m[1],2:t[2]+x.m[2],3:t[3]+x.m[3]}),{1:0,2:0,3:0});
+  const medPrevHtml=medPrev.length?`
+  <div style="height:.8rem"></div>
+  <div class="gara-block">
+    <div class="gara-block-header" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <span>Medaglie stagioni precedenti</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="stagione-pill">Totale</span>
+        ${medPrevTot[1]?`<span class="stagione-pill">🥇 ${medPrevTot[1]}</span>`:''}
+        ${medPrevTot[2]?`<span class="stagione-pill">🥈 ${medPrevTot[2]}</span>`:''}
+        ${medPrevTot[3]?`<span class="stagione-pill">🥉 ${medPrevTot[3]}</span>`:''}
+      </div>
+      ${medPrev.map(x=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span class="tp-stag-pill" style="${stagStyle(x.sid)}">${x.label}</span>
+        ${x.m[1]?`<span class="stagione-pill">🥇 ${x.m[1]}</span>`:''}
+        ${x.m[2]?`<span class="stagione-pill">🥈 ${x.m[2]}</span>`:''}
+        ${x.m[3]?`<span class="stagione-pill">🥉 ${x.m[3]}</span>`:''}
+      </div>`).join('')}
+    </div>
+  </div>`:'';
+
   // --- IRON status ---
   const iron8=ironData.iron8.find(x=>x.nome===nome&&x.gen===gen&&x.cat===cat);
   const iron4=ironData.iron4.find(x=>x.nome===nome&&x.gen===gen&&x.cat===cat);
@@ -1630,6 +1660,7 @@ async function schedaShow(idx){
       </div>
     </div>
   </div>
+  ${medPrevHtml}
   <div style="height:1.2rem"></div>
   ${gareHtml}`;
 
