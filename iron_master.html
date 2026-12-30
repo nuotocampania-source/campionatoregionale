@@ -1315,32 +1315,33 @@ async function schedaShow(idx){
   const argento=argento_ind+argento_staff;
   const bronzo=bronzo_ind+bronzo_staff;
 
-  // --- MEDAGLIE STAGIONI PRECEDENTI (individuali + staffette, finali incluse) ---
-  const medPrev=[];
-  seasons.filter(s=>!s.current&&!s.solo_tempi&&seasonData[s.id]).slice().reverse().forEach(s=>{
-    const hsd=seasonData[s.id]; if(!hsd) return;
+  // --- MEDAGLIERE: stagione in corso (solo tappe) + stagioni precedenti (finali incluse) ---
+  const medRows=[{sid:currentSeason,label:meta?.label||currentSeason,m:{1:oro,2:argento,3:bronzo}}];
+  seasons.filter(s=>!s.current&&!s.solo_tempi&&seasonData[s.id]).forEach(s=>{
+    const hsd=seasonData[s.id];
     const m={1:0,2:0,3:0};
     [...(hsd.D||[]),...(hsd.DF||[])].filter(r=>r[2]===nome&&r[6]===gen&&r[3]===anno).forEach(r=>{const p=String(r[1]);if(m[p]!==undefined)m[p]++;});
     [...(hsd.DS||[]),...(hsd.DSF||[])].filter(r=>String(r[5]||'').toUpperCase().includes(nome.toUpperCase())).forEach(r=>{const p=String(r[1]);if(m[p]!==undefined)m[p]++;});
-    if(m[1]+m[2]+m[3]>0) medPrev.push({sid:s.id,label:hsd.meta?.label||s.label,m});
+    if(m[1]+m[2]+m[3]>0) medRows.push({sid:s.id,label:hsd.meta?.label||s.label,m});
   });
-  const medPrevTot=medPrev.reduce((t,x)=>({1:t[1]+x.m[1],2:t[2]+x.m[2],3:t[3]+x.m[3]}),{1:0,2:0,3:0});
-  const medPrevHtml=medPrev.length?`
+  const medTot=medRows.reduce((t,x)=>({1:t[1]+x.m[1],2:t[2]+x.m[2],3:t[3]+x.m[3]}),{1:0,2:0,3:0});
+  const medCell=(n,bold)=>`<div style="text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:${bold?800:600};color:${n?'var(--blue)':'var(--muted)'}">${n||'–'}</div>`;
+  const medGrid='display:grid;grid-template-columns:1fr 56px 56px 56px;align-items:center;gap:0 4px;padding:8px 16px';
+  const medPrevHtml=(medTot[1]+medTot[2]+medTot[3])>0?`
   <div class="gara-block">
-    <div class="gara-block-header" style="flex-direction:column;align-items:flex-start;gap:8px">
-      <span>Medaglie stagioni precedenti</span>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">
-        <span class="stagione-pill">Totale</span>
-        ${medPrevTot[1]?`<span class="stagione-pill">🥇 ${medPrevTot[1]}</span>`:''}
-        ${medPrevTot[2]?`<span class="stagione-pill">🥈 ${medPrevTot[2]}</span>`:''}
-        ${medPrevTot[3]?`<span class="stagione-pill">🥉 ${medPrevTot[3]}</span>`:''}
-      </div>
-      ${medPrev.map(x=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <span class="tp-stag-pill" style="${stagStyle(x.sid)}">${x.label}</span>
-        ${x.m[1]?`<span class="stagione-pill">🥇 ${x.m[1]}</span>`:''}
-        ${x.m[2]?`<span class="stagione-pill">🥈 ${x.m[2]}</span>`:''}
-        ${x.m[3]?`<span class="stagione-pill">🥉 ${x.m[3]}</span>`:''}
-      </div>`).join('')}
+    <div class="gara-block-header">
+      <span>Medagliere</span>
+    </div>
+    <div style="${medGrid};padding-top:6px;padding-bottom:6px;font-size:1.1rem;text-align:center;border-bottom:1px solid var(--border)">
+      <div></div><div>🥇</div><div>🥈</div><div>🥉</div>
+    </div>
+    ${medRows.map((x,i)=>`<div style="${medGrid};${i%2?'background:#f8faf9;':''}">
+      <div><span class="tp-stag-pill" style="${stagStyle(x.sid)}">${x.label}</span></div>
+      ${medCell(x.m[1])}${medCell(x.m[2])}${medCell(x.m[3])}
+    </div>`).join('')}
+    <div style="${medGrid};background:var(--blue-pale);border-top:1px solid var(--border)">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.95rem;letter-spacing:0.04em;color:var(--blue);text-transform:uppercase">Totale</div>
+      ${medCell(medTot[1],1)}${medCell(medTot[2],1)}${medCell(medTot[3],1)}
     </div>
   </div>`:'';
 
